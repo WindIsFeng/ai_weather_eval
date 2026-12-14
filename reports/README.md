@@ -10,3 +10,10 @@
 - [三场随机风暴路径对照（2026-10-21）](typhoon_track_samples_2026-10-21.md)：
   Ian、Ernesto、Carlotta 的 best track 与五模型预测路径图及抽样来源。
 
+
+## 组会汇报
+
+- 2026-12-14 [全球沿海热带气旋预报评估（PPTX）](meetings/2026-12-14/typhoon_progress_2026-12-14.pptx)
+  · [PDF 预览](meetings/2026-12-14/typhoon_progress_2026-12-14.pdf)。
+  汇报 2022—2024 年沿海事件筛选、入选风暴路径、模型资料与试验工作量。
+  PPT 演讲者备注列有样本版本、预报案例计数方法和资料来源。
