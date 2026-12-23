@@ -122,7 +122,7 @@ General gridded verification and cross-model comparisons remain future work.
 
 ## Repository Layout
 
-- `configs/`: Dataset, model, experiment, and figure configuration.
+- `configs/`: Dataset, model, experiment, and path configuration.
 - `data/`: Shared `raw/` and `interim/` stores, frozen sources, manifests,
   final catalogs, inference handoffs, and compact test samples.
 - `src/ai_weather_eval/`: Catalog, adapter, metric, preprocessing, and tracker code.
