@@ -133,6 +133,7 @@ General gridded verification and cross-model comparisons remain future work.
   workflow logic does not belong here.
 - `outputs/`: Current generated results excluded from Git; remove superseded runs
   after confirming the final version.
+- [`references/`](references/README.md): Manuscript reading list with links to local PDFs.
 - `reports/`: Reviewed publication figures and tables that may be versioned.
 
 ## External Data

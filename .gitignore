@@ -40,6 +40,9 @@ data/cache/
 *.grb2
 *.zarr/
 
+# Local copies of manuscript references
+/references/*.pdf
+
 # Figures
 *.png
 *.tif
