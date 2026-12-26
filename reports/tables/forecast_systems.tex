@@ -1,0 +1,52 @@
+% Include with \input{forecast_systems.tex} after loading booktabs, graphicx and hyperref.
+% The author-year labels link to the original publications.
+\begin{table*}[tbp]
+\centering
+\caption{Forecast systems and data products used in the tropical cyclone study.}
+\label{tab:forecast-systems}
+\smallskip
+\small
+\setlength{\tabcolsep}{4.5pt}
+\renewcommand{\arraystretch}{1.45}
+\newcommand{\forecastgroup}[2]{%
+  \multicolumn{7}{@{}l@{}}{\textbf{#1}\hfill\textit{#2}}\\[2pt]}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llccccl@{}}
+\toprule
+Model or product & Lead institution &
+\shortstack{Output\\interval} & \shortstack{Grid\vphantom{p}\\spacing} &
+\shortstack{Vertical\vphantom{p}\\levels} & Members & Reference \\
+\midrule
+\forecastgroup{A. Deterministic AI}{Gridded forecasts, 2022--2024}
+Pangu-Weather & Huawei Cloud & 6\,h & 0.25\textdegree{} & 13 pressure & 1 &
+  \href{https://doi.org/10.1038/s41586-023-06185-3}{Bi et al. (2023)} \\
+FengWu v1 & Shanghai AI Laboratory & 6\,h & 0.25\textdegree{} & 13 pressure & 1 &
+  \href{https://arxiv.org/abs/2304.02948}{K.~Chen et al. (2023)} \\
+FuXi & Fudan University & 6\,h & 0.25\textdegree{} & 13 pressure & 1 &
+  \href{https://doi.org/10.1038/s41612-023-00512-1}{L.~Chen et al. (2023)} \\
+GraphCast (operational) & Google DeepMind & 6\,h & 0.25\textdegree{} & 13 pressure & 1 &
+  \href{https://doi.org/10.1126/science.adi2336}{Lam et al. (2023)} \\
+Aurora (pretrained) & Microsoft Research & 6\,h & 0.25\textdegree{} & 13 pressure & 1 &
+  \href{https://doi.org/10.1038/s41586-025-09005-y}{Bodnar et al. (2025)} \\
+\midrule
+\forecastgroup{B. Physics-based numerical weather prediction}{Operational tracks, 2022--2024}
+IFS HRES & ECMWF & 6\,h & $\approx$9\,km & 137 hybrid & 1 &
+  \href{https://doi.org/10.21957/slk503fs2i}{Lang et al. (2023)} \\
+\midrule
+\forecastgroup{C. Probabilistic AI}{Ensemble tracks, 2023--2024}
+WeatherNext Cyclones & Google DeepMind & 6\,h & 0.25\textdegree{} & 13 pressure & 50 &
+  \href{https://doi.org/10.1038/s41586-026-10953-2}{Alet et al. (2026)} \\
+\bottomrule
+\end{tabular}}
+
+\medskip
+\begin{minipage}{\linewidth}
+\footnotesize
+\setlength{\parskip}{4pt}
+\textit{Output and members.} The interval refers to successive valid times within one forecast. One member denotes a deterministic run. WeatherNext Cyclones (WN-C) provides up to 50 tracks per storm plus a separate ensemble mean.
+
+\textit{Gridded forecasts.} Each model in panel A used ERA5 initial conditions for 570 coastal cases. The pressure levels were 1000, 925, 850, 700, 600, 500, 400, 300, 250, 200, 150, 100 and 50\,hPa. Pangu-Weather combined 6- and 24-h networks. FuXi used its short-range model through 120\,h and its medium-range model at 126\,h.
+
+\textit{Track products.} In panels B and C, grid spacing and levels describe the published model configurations. The study used only track and intensity data. The high-resolution forecast of ECMWF's Integrated Forecasting System (IFS HRES) covered 284 of the 570 coastal cases at the event time. WN-C (Weather Lab FNV3P2) was evaluated separately on a global storm sample.
+\end{minipage}
+\end{table*}

@@ -3,6 +3,10 @@
 只将经过人工核验、在报告或论文中实际使用的图表从 `outputs/` 提升到这里。每个成果应能
 追溯到对应的实验名、`run_id` 和生成配置。
 
+## Forecast systems
+
+[Table 1. Forecast systems and data products](tables/forecast_systems.pdf) · [Word](tables/forecast_systems.docx) · [LaTeX](tables/forecast_systems.tex) · [Configurations and sources](tables/forecast_systems.md)
+
 ## 开发与数据检查报告
 
 - [五模型台风路径提取与并行性能（2026-10-21）](typhoon_tracking_2026-10-21.md)：
