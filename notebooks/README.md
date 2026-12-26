@@ -1,9 +1,16 @@
 # Notebooks
 
-`plot_ab_tracks.ipynb` 使用冻结的 A+B 事件表绘制风暴路径，最终图保存为
-`reports/figures/ab_typhoon_tracks.tif`（600 DPI，Arial 16 pt；不可用时用
-Liberation Sans）。
+[Coastal tropical cyclone tracks](plot_ab_tracks.ipynb) checks the frozen A+B
+sample by UTC reference year and basin, then regenerates and previews the
+[global map](../reports/figures/ab_typhoon_tracks.tif) with a continuous
+`coolwarm` wind scale (10–165 kt). The print figure uses 600 DPI and 16 pt
+Arial or Liberation Sans.
 
-使用已有 `ai-weather-eval` 环境。提交时清除执行计数和内嵌输出，避免保存旧图、
-旧统计及机器路径。核心算法放在 `src/ai_weather_eval/`，notebook 用于探索和图件审阅。
+Use the `ai-weather-eval` kernel or run the script from the repository root.
 
+```bash
+conda run --name ai-weather-eval python scripts/plot_coastal_events.py
+```
+
+Clear outputs and execution counts before committing. Keep reusable analysis
+code in `src/ai_weather_eval/` and figure generation in `scripts/`.

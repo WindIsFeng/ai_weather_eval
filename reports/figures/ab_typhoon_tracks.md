@@ -1,0 +1,43 @@
+# Coastal tropical cyclones, 2022–2024
+
+## Manuscript caption
+
+Global best tracks of the 83 tropical cyclones associated with 114 coastal
+events during 2022–2024. Track color indicates the 1-min maximum sustained
+wind speed (kt) from IBTrACS v04r01. Gray dashed segments indicate missing
+wind estimates. Filled circles mark the first landfall in each of 85 events.
+Open diamonds mark the storm center at its closest approach to the coast
+in the 29 events without landfall. A storm can contribute multiple events.
+Nearby symbols may overlap.
+
+## Data and rendering
+
+The [frozen A+B catalog](../../data/catalogs/coastal_impact_events_2022_2024_v2026-09-22.csv)
+defines the sample. Each event reached 64 kt during coastal contact or within
+six hours on either side. Each unique `SID` contributes its full `main` track,
+including any post-tropical stages. Of 6,561 positions, 728 lack `USA_WIND`.
+The continuous `coolwarm` scale spans 10–165 kt. The plot interpolates wind
+linearly for color between consecutive reports with valid winds at both ends.
+
+Cartopy renders a Robinson projection centered on 180° using Natural Earth
+[land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/)
+and [coastlines](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-coastline/)
+at 1:110 million. Event coordinates follow the
+[GSHHG 2.3.7 catalog method](../../docs/methodology.md). The simplified
+shoreline may omit small islands or appear offset from a landfall marker.
+
+## Reproduction
+
+Run from the project root with the frozen
+[release](../../data/manifests/coastal_catalog_2022_2024_v2026-09-22.json).
+Cartopy caches both Natural Earth layers in `data/cache/cartopy/` on first use.
+
+```bash
+conda run --name ai-weather-eval python scripts/plot_coastal_events.py
+```
+
+The [script](../../scripts/plot_coastal_events.py) writes
+`reports/figures/ab_typhoon_tracks.tif` (8640 × 5040 px, RGB, lossless LZW,
+600 DPI). Arial was unavailable on the rendering host, so the figure uses
+Liberation Sans at 16 pt. The [notebook](../../notebooks/plot_ab_tracks.ipynb)
+checks the sample by year and basin and displays a preview of the same figure.

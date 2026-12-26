@@ -3,6 +3,11 @@
 只将经过人工核验、在报告或论文中实际使用的图表从 `outputs/` 提升到这里。每个成果应能
 追溯到对应的实验名、`run_id` 和生成配置。
 
+## Coastal tropical cyclones
+
+[Global best tracks and coastal events, 2022–2024](figures/ab_typhoon_tracks.md)
+includes the manuscript caption and instructions for generating the 600 DPI TIFF.
+
 ## Forecast systems
 
 [Table 1. Forecast systems and data products](tables/forecast_systems.pdf) · [Word](tables/forecast_systems.docx) · [LaTeX](tables/forecast_systems.tex) · [Configurations and sources](tables/forecast_systems.md)
