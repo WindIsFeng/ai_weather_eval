@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import cartopy
@@ -27,16 +29,55 @@ MANIFEST = ROOT / f"data/manifests/coastal_catalog_{VERSION}.json"
 EVENTS = ROOT / f"data/catalogs/coastal_impact_events_{VERSION}.csv"
 FIGURE = ROOT / "reports/figures/ab_typhoon_tracks.tif"
 PREVIEW = ROOT / "outputs/coastal_events/ab_typhoon_tracks_preview.png"
+TRIALS = PREVIEW.parent / "palettes"
 GEOGRAPHIC = ccrs.PlateCarree()
 PROJECTION = ccrs.Robinson(central_longitude=180)
 DPI = 600
 INK = "#111b25"
 WIND_TICKS = [10, 34, 64, 83, 96, 113, 137, 165]
 WIND_NORM = mpl.colors.Normalize(WIND_TICKS[0], WIND_TICKS[-1])
-WIND_CMAP = mpl.colormaps["coolwarm"]
-MARKERS = {
-    "landfall": dict(marker="o", ms=6.6, mfc=INK, mec="white", mew=0.85),
-    "coastal_approach": dict(marker="D", ms=5.2, mfc="white", mec=INK, mew=1.35),
+
+
+@dataclass(frozen=True)
+class Palette:
+    wind: mpl.colors.Colormap
+    outline: str
+    landfall: str
+    approach_fill: str
+    approach_edge: str
+
+
+COOLWARM = mpl.colormaps["coolwarm"]
+TEAL_CRIMSON = mpl.colors.LinearSegmentedColormap.from_list(
+    "teal_crimson",
+    list(
+        zip(
+            WIND_NORM(WIND_TICKS),
+            [
+                "#9ccdda",
+                "#49aec1",
+                "#327fc3",
+                "#665bb2",
+                "#8f4192",
+                "#a42661",
+                "#930c2c",
+                "#54031c",
+            ],
+            strict=True,
+        )
+    ),
+    N=1024,
+)
+BLUES = mpl.colors.LinearSegmentedColormap.from_list(
+    "coastal_blues",
+    ["#a2cde0", "#529fd2", "#1f7eac", "#10629d", "#11447c", "#102650"],
+    N=1024,
+)
+ORIGINAL = Palette(COOLWARM, "#627589", INK, "white", INK)
+ALTERNATIVES = {
+    "b_coolwarm_gold": Palette(COOLWARM, "#627589", "#00463c", "#ffdc42", "#221733"),
+    "c_teal_crimson": Palette(TEAL_CRIMSON, "white", "#12151a", "#ffd251", "#162432"),
+    "d_blues": Palette(BLUES, "white", "#da3d0a", "white", "#58076c"),
 }
 
 
@@ -119,13 +160,13 @@ def track_lines(tracks):
     return np.concatenate(segments), np.concatenate(winds)
 
 
-def draw_tracks(ax, tracks):
+def draw_tracks(ax, tracks, palette):
     segments, wind = track_lines(tracks)
-    # A thin outline keeps coolwarm's pale midpoint legible against land and ocean.
+    # The coolwarm midpoint needs a dark edge on light backgrounds.
     ax.add_collection(
         LineCollection(
             segments,
-            colors="#627589",
+            colors=palette.outline,
             linewidths=2.4,
             capstyle="round",
             zorder=3,
@@ -133,20 +174,23 @@ def draw_tracks(ax, tracks):
         autolim=False,
     )
     lines = LineCollection(
-        segments, cmap=WIND_CMAP, norm=WIND_NORM, linewidths=1.95, capstyle="round", zorder=4
+        segments, cmap=palette.wind, norm=WIND_NORM, linewidths=1.95, capstyle="round", zorder=4
     )
     lines.set_array(wind)
     ax.add_collection(lines, autolim=False)
     return lines
 
 
-def build_figure(events, tracks):
-    fig = plt.figure(figsize=(15.6, 7.9), facecolor="white")
-    ax = fig.add_axes([0.01, 0.077, 0.903, 0.91], projection=PROJECTION, facecolor="white")
-    ax.set_global()
+def draw_panel(ax, cax, events, tracks, palette, legend_center):
     ax.add_feature(cfeature.LAND.with_scale("110m"), facecolor="#e5e5e5", edgecolor="none")
     ax.coastlines(resolution="110m", color="#85898d", linewidth=0.45)
-    lines = draw_tracks(ax, tracks)
+    lines = draw_tracks(ax, tracks, palette)
+    markers = {
+        "landfall": dict(marker="o", ms=6.6, mfc=palette.landfall, mec="white", mew=0.85),
+        "coastal_approach": dict(
+            marker="D", ms=5.2, mfc=palette.approach_fill, mec=palette.approach_edge, mew=1.35
+        ),
+    }
     keys = []
     for kind, label in [
         ("landfall", "Landfall"),
@@ -161,13 +205,13 @@ def build_figure(events, tracks):
             transform=GEOGRAPHIC,
             label=label,
             zorder=5,
-            **MARKERS[kind],
+            **markers[kind],
         )
         keys.append(handle)
-    fig.legend(
+    ax.figure.legend(
         handles=keys,
         loc="center",
-        bbox_to_anchor=(0.4615, 0.038),
+        bbox_to_anchor=legend_center,
         ncols=2,
         markerscale=1.45,
         frameon=False,
@@ -175,36 +219,73 @@ def build_figure(events, tracks):
         handlelength=1.7,
         columnspacing=2.7,
     )
-    cax = fig.add_axes([0.927, 0.145, 0.014, 0.774])
-    cb = fig.colorbar(lines, cax=cax, orientation="vertical", ticks=WIND_TICKS)
+    cb = ax.figure.colorbar(lines, cax=cax, orientation="vertical", ticks=WIND_TICKS)
     cb.set_label("1-min maximum sustained wind (kt)", labelpad=8)
     cb.ax.tick_params(length=2.5, pad=3)
     cb.outline.set_visible(False)
+
+
+def build_figure(events, tracks, palette=ORIGINAL):
+    fig = plt.figure(figsize=(15.6, 7.9), facecolor="white")
+    ax = fig.add_axes([0.01, 0.077, 0.903, 0.91], projection=PROJECTION, facecolor="white")
+    ax.set_global()
+    cax = fig.add_axes([0.927, 0.145, 0.014, 0.774])
+    draw_panel(ax, cax, events, tracks, palette, (0.4615, 0.038))
     return fig
 
 
-def save(fig):
-    FIGURE.parent.mkdir(parents=True, exist_ok=True)
-    PREVIEW.parent.mkdir(parents=True, exist_ok=True)
+def comparison(events, tracks):
+    """Use the same crowded western North Pacific window in each colour proof."""
+    fig = plt.figure(figsize=(16.8, 9.2), facecolor="white")
+    for i, palette in enumerate([ORIGINAL, *ALTERNATIVES.values()]):
+        x, y = (i % 2) / 2, (1 - i // 2) / 2
+        ax = fig.add_axes([x + 0.01, y + 0.066, 0.416, 0.414], projection=PROJECTION)
+        ax.set_xlim(-7.65e6, -1.05e6)
+        ax.set_ylim(0.65e6, 4.25e6)
+        ax.text(0.025, 0.955, "ABCD"[i], weight="bold", transform=ax.transAxes, va="top")
+        cax = fig.add_axes([x + 0.435, y + 0.077, 0.010, 0.392])
+        draw_panel(ax, cax, events, tracks, palette, (x + 0.218, y + 0.032))
+    return fig
+
+
+def save(fig, path=FIGURE, preview=PREVIEW):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    preview.parent.mkdir(parents=True, exist_ok=True)
     fig.set_dpi(DPI)
     fig.canvas.draw()
     with Image.fromarray(np.asarray(fig.canvas.buffer_rgba())).convert("RGB") as rgb:
-        rgb.save(FIGURE, dpi=(DPI, DPI), compression="tiff_lzw")
-        rgb.thumbnail((1560, 790), Image.Resampling.LANCZOS)
-        rgb.save(PREVIEW)
-    with Image.open(FIGURE) as image:
+        rgb.save(path, dpi=(DPI, DPI), compression="tiff_lzw")
+        preview_size = tuple(round(size * 100) for size in fig.get_size_inches())
+        rgb.thumbnail(preview_size, Image.Resampling.LANCZOS)
+        rgb.save(preview)
+    with Image.open(path) as image:
         if image.info["dpi"] != (DPI, DPI) or image.mode != "RGB":
-            raise ValueError(f"Unexpected TIFF properties: {FIGURE}")
-        print(FIGURE.relative_to(ROOT), image.size, image.info["dpi"])
+            raise ValueError(f"Unexpected TIFF properties: {path}")
+        print(path.relative_to(ROOT), image.size, image.info["dpi"])
+    plt.close(fig)
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--compare",
+        action="store_true",
+        help="Write colour proofs to outputs/ without changing the manuscript map",
+    )
+    args = parser.parse_args()
     manifest = json.loads(MANIFEST.read_text())
     events, tracks = load_sample(manifest)
     print(configure_style(), tracks.SID.nunique(), "storms,", len(events), "events")
-    fig = build_figure(events, tracks)
-    save(fig)
-    plt.close(fig)
+    if args.compare:
+        save(comparison(events, tracks), TRIALS / "comparison.tif", TRIALS / "comparison.png")
+        for stem, palette in ALTERNATIVES.items():
+            save(
+                build_figure(events, tracks, palette),
+                TRIALS / f"{stem}.tif",
+                TRIALS / f"{stem}.png",
+            )
+    else:
+        save(build_figure(events, tracks))
 
 
 if __name__ == "__main__":

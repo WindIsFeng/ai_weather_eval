@@ -42,3 +42,25 @@ The [script](../../scripts/plot_coastal_events.py) writes
 600 DPI). The figure uses Arial at 16 pt. The vertical color scale is on
 the right. The [notebook](../../notebooks/plot_ab_tracks.ipynb)
 checks the sample by year and basin and displays a preview of the same figure.
+
+## Comparing colors
+
+Use the following command to compare four palettes in the western North Pacific,
+where many tracks intersect. The manuscript figure stays unchanged.
+
+```bash
+conda run --name ai-weather-eval python scripts/plot_coastal_events.py --compare
+```
+
+The comparison and three alternative global maps are written to
+`outputs/coastal_events/palettes/` as 600 DPI TIFFs with PNG previews.
+All maps use the same wind range, track widths and event locations.
+
+| Panel | Track color | Landfall | Closest approach |
+| --- | --- | --- | --- |
+| A | Original `coolwarm` | Black circle | Open black diamond |
+| B | Original `coolwarm` | Dark teal circle | Gold diamond with a dark rim |
+| C | Light teal through blue and purple to deep red | Black circle | Gold diamond with a dark rim |
+| D | Light to dark blue | Vermilion circle | Open purple diamond |
+
+For B or C, use “Gold diamonds” in place of “Open diamonds” in the caption.
