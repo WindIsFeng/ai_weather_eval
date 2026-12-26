@@ -5,6 +5,9 @@
 
 ## Coastal tropical cyclones
 
+[Coastal event selection](figures/coastal_event_selection.md) illustrates wind-radius
+contact, the two intensity windows for Belal, and the criteria for the primary sample.
+
 [Global best tracks and coastal events, 2022–2024](figures/ab_typhoon_tracks.md)
 includes the manuscript caption and instructions for generating the 600 DPI TIFF.
 

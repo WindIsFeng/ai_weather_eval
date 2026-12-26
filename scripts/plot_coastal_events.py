@@ -189,19 +189,21 @@ def build_figure(events, tracks):
     return fig
 
 
-def save(fig):
-    FIGURE.parent.mkdir(parents=True, exist_ok=True)
-    PREVIEW.parent.mkdir(parents=True, exist_ok=True)
+def save(fig, figure=FIGURE, preview=PREVIEW):
+    figure.parent.mkdir(parents=True, exist_ok=True)
+    preview.parent.mkdir(parents=True, exist_ok=True)
     fig.set_dpi(DPI)
     fig.canvas.draw()
     with Image.fromarray(np.asarray(fig.canvas.buffer_rgba())).convert("RGB") as rgb:
-        rgb.save(FIGURE, dpi=(DPI, DPI), compression="tiff_lzw")
-        rgb.thumbnail((1560, 790), Image.Resampling.LANCZOS)
-        rgb.save(PREVIEW)
-    with Image.open(FIGURE) as image:
+        rgb.save(figure, dpi=(DPI, DPI), compression="tiff_lzw")
+        rgb.thumbnail(
+            tuple(round(v * 100) for v in fig.get_size_inches()), Image.Resampling.LANCZOS
+        )
+        rgb.save(preview)
+    with Image.open(figure) as image:
         if image.info["dpi"] != (DPI, DPI) or image.mode != "RGB":
-            raise ValueError(f"Unexpected TIFF properties: {FIGURE}")
-        print(FIGURE.relative_to(ROOT), image.size, image.info["dpi"])
+            raise ValueError(f"Unexpected TIFF properties: {figure}")
+        print(figure.relative_to(ROOT), image.size, image.info["dpi"])
 
 
 def main():
