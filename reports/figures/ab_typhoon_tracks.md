@@ -20,18 +20,17 @@ with wind estimates at both endpoints. All 114 event markers fall within
 these portions of the tracks. The continuous `coolwarm` scale spans 10–165 kt
 and varies linearly with wind speed.
 
-Cartopy renders a Robinson projection centered on 180° using Natural Earth
-[land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/)
-and [coastlines](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-coastline/)
-at 1:110 million. Event coordinates follow the
-[GSHHG 2.3.7 catalog method](../../docs/methodology.md). The simplified
-shoreline may omit small islands or appear offset from a landfall marker.
+Cartopy renders a Robinson projection centered on 180°. The
+[Natural Earth 10m land polygons](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/)
+at 1:10 million are filled in light gray without coastline strokes.
+Event coordinates follow the [GSHHG 2.3.7 catalog method](../../docs/methodology.md).
+Local differences between the two shorelines may be visible at landfall markers.
 
 ## Reproduction
 
 Run from the project root with the frozen
 [release](../../data/manifests/coastal_catalog_2022_2024_v2026-09-22.json).
-Cartopy caches both Natural Earth layers in `data/cache/cartopy/` on first use.
+Cartopy caches the Natural Earth land layer in `data/cache/cartopy/` on first use.
 
 ```bash
 conda run --name ai-weather-eval python scripts/plot_coastal_events.py
@@ -42,25 +41,3 @@ The [script](../../scripts/plot_coastal_events.py) writes
 600 DPI). The figure uses Arial at 16 pt. The vertical color scale is on
 the right. The [notebook](../../notebooks/plot_ab_tracks.ipynb)
 checks the sample by year and basin and displays a preview of the same figure.
-
-## Comparing colors
-
-Use the following command to compare four palettes in the western North Pacific,
-where many tracks intersect. The manuscript figure stays unchanged.
-
-```bash
-conda run --name ai-weather-eval python scripts/plot_coastal_events.py --compare
-```
-
-The comparison and three alternative global maps are written to
-`outputs/coastal_events/palettes/` as 600 DPI TIFFs with PNG previews.
-All maps use the same wind range, track widths and event locations.
-
-| Panel | Track color | Landfall | Closest approach |
-| --- | --- | --- | --- |
-| A | Original `coolwarm` | Black circle | Open black diamond |
-| B | Original `coolwarm` | Dark teal circle | Gold diamond with a dark rim |
-| C | Light teal through blue and purple to deep red | Black circle | Gold diamond with a dark rim |
-| D | Light to dark blue | Vermilion circle | Open purple diamond |
-
-For B or C, use “Gold diamonds” in place of “Open diamonds” in the caption.
