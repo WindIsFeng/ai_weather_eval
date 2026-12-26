@@ -8,4 +8,4 @@ The cyclone center crossed from sea to land at least once within the screening w
 
 ### Non-landfall events (n = 29)
 
-The cyclone center remained offshore throughout the screening window. Inclusion required the 50- or 64-kt wind radius in the quadrant containing the nearest shoreline point to equal or exceed the distance to shore. The time of closest approach to the coast during contact defined the reference time.
+The cyclone center remained offshore throughout the screening window, and the 50-kt wind field reached the coast at least once. The reference time was the time of closest approach to the coast during contact.
